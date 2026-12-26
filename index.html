@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日語生字語音卡</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: #F4F6F9;
+      color: #1A1A1A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .progress {
+      font-size: 15px;
+      font-weight: 600;
+      color: #666;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #E8F0FE;
+      color: #1967D2;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .japanese {
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1.3;
+      margin: 0;
+      word-break: break-word;
+    }
+    .kana-box {
+      min-height: 30px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kana {
+      font-size: 19px;
+      font-weight: 600;
+      color: #0B8043;
+      margin: 0;
+    }
+    .kana-hidden {
+      font-size: 14px;
+      color: #AAA;
+      margin: 0;
+    }
+    .divider {
+      width: 80%;
+      height: 1px;
+      background: #EEE;
+      margin: 18px auto;
+    }
+    .meaning {
+      font-size: 21px;
+      color: #333;
+      margin: 0;
+    }
+    .example-box {
+      margin-top: 18px;
+      padding: 14px;
+      background: #F8F9FA;
+      border-radius: 12px;
+      text-align: left;
+    }
+    .example-jp {
+      font-size: 15px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+    .example-kana {
+      font-size: 13px;
+      color: #0B8043;
+      margin: 4px 0 0;
+    }
+    .example-zh {
+      font-size: 13px;
+      color: #666;
+      margin: 5px 0 0;
+    }
+    .speech-result {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      display: none;
+    }
+    .speech-result.correct {
+      display: block;
+      background: #E6F4EA;
+      color: #137333;
+      border: 1px solid #CEEAD6;
+    }
+    .speech-result.wrong {
+      display: block;
+      background: #FCE8E6;
+      color: #C5221F;
+      border: 1px solid #FAD2CF;
+    }
+    .speech-result.info {
+      display: block;
+      background: #FEF7E0;
+      color: #B06000;
+      border: 1px solid #FEEFC3;
+    }
+    .heard-text {
+      font-weight: bold;
+      margin-top: 4px;
+      display: block;
+    }
+    .controls {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .btn-mic {
+      background: #EA4335;
+      color: #FFFFFF;
+      font-size: 17px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(234, 67, 53, 0.25);
+    }
+    .btn-mic.listening {
+      background: #B31412;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .btn-toggle {
+      background: #FFFFFF;
+      color: #1967D2;
+      border: 1.5px solid #1967D2;
+    }
+    .nav-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-prev {
+      flex: 1;
+      background: #E0E4E8;
+      color: #333;
+    }
+    .btn-next {
+      flex: 1;
+      background: #1967D2;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="progress" id="progressText">進度：1 / 3</div>
+  </div>
+
+  <div class="card">
+    <div class="badge" id="categoryBadge">動詞</div>
+    <h1 class="japanese" id="japaneseText">食べます</h1>
+
+    <div class="kana-box">
+      <p class="kana-hidden" id="kanaText">（平假名已隱藏）</p>
+    </div>
+
+    <div class="divider"></div>
+    <p class="meaning" id="meaningText">食、吃</p>
+
+    <div class="example-box" id="exampleBox">
+      <p class="example-jp" id="exampleJp"></p>
+      <p class="example-kana" id="exampleKana"></p>
+      <p class="example-zh" id="exampleZh"></p>
+    </div>
+
+    <div class="speech-result" id="speechResult"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-mic" id="micBtn">🎤 按一下讀出日文</button>
+    <button class="btn-toggle" id="toggleKanaBtn">顯示平假名</button>
+    <div class="nav-row">
+      <button class="btn-prev" id="prevBtn">← 上一張</button>
+      <button class="btn-next" id="nextBtn">下一張 →</button>
+    </div>
+  </div>
+
+  <script>
+    const vocabData = [
+      {
+        id: "v_001",
+        type: "word",
+        category: "動詞",
+        japanese: "食べます",
+        kana: "たべます",
+        accepted_matches: ["食べます", "たべます", "食べる"],
+        meaning_zh: "食、吃",
+        example: {
+          japanese: "朝ごはんを食べます。",
+          kana: "あさごはんをたべます。",
+          meaning_zh: "食早餐。"
+        },
+        mastered: false
+      },
+      {
+        id: "p_001",
+        type: "phrase",
+        category: "日常慣用語",
+        japanese: "よろしくお願いします",
+        kana: "よろしくおねがいします",
+        accepted_matches: [
+          "よろしくお願いします",
+          "宜しくおねがいします",
+          "よろしくおねがいします",
+          "宜しくお願いします"
+        ],
+        meaning_zh: "請多多指教／拜託你了",
+        example: null,
+        mastered: false
+      },
+      {
+        id: "p_002",
+        type: "phrase",
+        category: "購物",
+        japanese: "交換できますか",
+        kana: "こうかんできますか",
+        accepted_matches: [
+          "交換できますか",
+          "こうかんできますか",
+          "交換出来ますか"
+        ],
+        meaning_zh: "可以交換嗎？",
+        example: null,
+        mastered: false
+      }
+    ];
+
+    let currentIndex = 0;
+    let showKana = false;
+    let isListening = false;
+
+    const progressText = document.getElementById("progressText");
+    const categoryBadge = document.getElementById("categoryBadge");
+    const japaneseText = document.getElementById("japaneseText");
+    const kanaText = document.getElementById("kanaText");
+    const meaningText = document.getElementById("meaningText");
+    const exampleBox = document.getElementById("exampleBox");
+    const exampleJp = document.getElementById("exampleJp");
+    const exampleKana = document.getElementById("exampleKana");
+    const exampleZh = document.getElementById("exampleZh");
+    const speechResult = document.getElementById("speechResult");
+    const micBtn = document.getElementById("micBtn");
+    const toggleKanaBtn = document.getElementById("toggleKanaBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function renderCard() {
+      const item = vocabData[currentIndex];
+      progressText.textContent = `進度：${currentIndex + 1} / ${vocabData.length}`;
+      categoryBadge.textContent = item.category;
+      japaneseText.textContent = item.japanese;
+      meaningText.textContent = item.meaning_zh;
+
+      if (showKana) {
+        kanaText.textContent = item.kana;
+        kanaText.className = "kana";
+        toggleKanaBtn.textContent = "隱藏平假名";
+      } else {
+        kanaText.textContent = "（平假名已隱藏）";
+        kanaText.className = "kana-hidden";
+        toggleKanaBtn.textContent = "顯示平假名";
+      }
+
+      if (item.example) {
+        exampleBox.style.display = "block";
+        exampleJp.textContent = item.example.japanese;
+        exampleKana.textContent = item.example.kana;
+        exampleKana.style.display = showKana ? "block" : "none";
+        exampleZh.textContent = item.example.meaning_zh;
+      } else {
+        exampleBox.style.display = "none";
+      }
+    }
+
+    function clearSpeechResult() {
+      speechResult.className = "speech-result";
+      speechResult.innerHTML = "";
+    }
+
+    toggleKanaBtn.addEventListener("click", () => {
+      showKana = !showKana;
+      renderCard();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % vocabData.length;
+      showKana = false;
+      clearSpeechResult();
+      renderCard();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + vocabData.length) % vocabData.length;
+      showKana = false;
+      clearSpeechResult();
+      renderCard();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      micBtn.addEventListener("click", () => {
+        speechResult.className = "speech-result info";
+        speechResult.textContent = "呢個瀏覽器暫時唔支援語音辨識，建議用 iPhone Safari 或 Android Chrome 開啟。";
+      });
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ja-JP";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+          return;
+        }
+        clearSpeechResult();
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+        }
+      });
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "🔴 聽緊你講日文...";
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 按一下讀出日文";
+      };
+
+      recognition.onresult = (event) => {
+        const spokenRaw = event.results[0][0].transcript;
+        const cleanText = spokenRaw.replace(/[。、？?！!\s]/g, "");
+        const item = vocabData[currentIndex];
+        const isCorrect = item.accepted_matches.includes(cleanText);
+
+        if (isCorrect) {
+          speechResult.className = "speech-result correct";
+          speechResult.innerHTML = `✅ 讀得啱！<span class="heard-text">聽到：${spokenRaw}</span>`;
+        } else {
+          speechResult.className = "speech-result wrong";
+          speechResult.innerHTML = `❌ 好似爭少少，再試多次？<span class="heard-text">聽到：${spokenRaw}</span>`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 按一下讀出日文";
+        speechResult.className = "speech-result info";
+        if (event.error === "not-allowed") {
+          speechResult.textContent = "請允許瀏覽器使用咪（麥克風）權限先可以測試。";
+        } else if (event.error === "no-speech") {
+          speechResult.textContent = "聽唔到聲音，試下靠近啲個咪再講多次。";
+        } else {
+          speechResult.
